@@ -17,7 +17,6 @@ import net.p3pp3rf1y.sophisticatedbackpacks.backpack.BackpackBlock;
 import net.p3pp3rf1y.sophisticatedbackpacks.backpack.BackpackBlockEntity;
 import net.p3pp3rf1y.sophisticatedbackpacks.backpack.wrapper.BackpackWrapper;
 import net.p3pp3rf1y.sophisticatedbackpacks.backpack.wrapper.IBackpackWrapper;
-import net.p3pp3rf1y.sophisticatedbackpacks.init.ModBlocks;
 import net.p3pp3rf1y.sophisticatedbackpacks.init.ModItems;
 
 import java.util.UUID;
@@ -40,7 +39,12 @@ final class Rig {
 
     /** A plain backpack with the given upgrades installed the way a player would: through its upgrade slots. */
     static ItemStack backpack(ItemStack... upgrades) {
-        ItemStack backpack = new ItemStack(ModItems.BACKPACK.get());
+        return backpack(ModItems.BACKPACK.get(), upgrades);
+    }
+
+    /** The same for a bigger backpack, which has room for more than one upgrade. */
+    static ItemStack backpack(Item kind, ItemStack... upgrades) {
+        ItemStack backpack = new ItemStack(kind);
         // A backpack only gets storage once it has been opened; give it one up front.
         BackpackWrapper.fromStack(backpack).setContentsUuid(UUID.randomUUID());
         IBackpackWrapper wrapper = BackpackWrapper.fromStack(backpack);
@@ -52,7 +56,7 @@ final class Rig {
     }
 
     static BackpackBlockEntity place(ServerLevel level, BlockPos pos, Direction facing, ItemStack backpack) {
-        level.setBlock(pos, ModBlocks.BACKPACK.get().defaultBlockState().setValue(BackpackBlock.FACING, facing), 3);
+        level.setBlock(pos, BuiltInRegistries.BLOCK.get(BuiltInRegistries.ITEM.getKey(backpack.getItem())).defaultBlockState().setValue(BackpackBlock.FACING, facing), 3);
         BackpackBlockEntity blockEntity = (BackpackBlockEntity) level.getBlockEntity(pos);
         blockEntity.setBackpack(backpack);
         blockEntity.refreshRenderState();

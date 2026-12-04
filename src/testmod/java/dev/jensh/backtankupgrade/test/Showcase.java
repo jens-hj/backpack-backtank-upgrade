@@ -153,9 +153,29 @@ public final class Showcase {
         pause(20);
         shot("items");
 
-        // Let the basic tank finish filling, to catch the burst in the log and the report.
+        steps.add(onServer(server -> view(server, origin().north(8).east(4).above(2), 0.5, 0.2, 3.4)));
+        pause(20);
+        shot("items-all");
         steps.add(onServer(server -> report.add("air basic=" + Rig.air(backpackAt(server, origin().east(1)))
             + " advanced=" + Rig.air(backpackAt(server, origin().east(2))))));
+
+        // A fast shaft: a steady stream of air particles, then the burst when the tank is full.
+        BlockPos fast = new BlockPos(8, 0, 8).east(8);
+        steps.add(onServer(server -> {
+            BlockPos pos = fast.atY(ground);
+            int nearlyFull = dev.jensh.backtankupgrade.BacktankTier.BASIC.capacity() - 300;
+            Rig.place(server.overworld(), pos, Direction.NORTH, Rig.backpack(Rig.basic(nearlyFull)));
+            Rig.shaftAbove(server.overworld(), pos, 256);
+            view(server, pos, 0.8, 1.0, -2.6);
+        }));
+        pause(30);
+        shot("stream");
+        // 300 air at 5 per tick is 60 ticks; the screenshots straddle the moment it fills.
+        for (int frame = 0; frame < 5; frame++) {
+            pause(frame == 0 ? 6 : 0);
+            steps.add(onServer(server -> report.add("air fast=" + Rig.air(backpackAt(server, fast.atY(ground))))));
+            shot("burst-" + frame);
+        }
     }
 
     private static ItemStack backpackAt(MinecraftServer server, BlockPos pos) {
@@ -174,7 +194,7 @@ public final class Showcase {
         Rig.shaftAbove(level, origin.east(1), 32);
         Rig.place(level, origin.east(2), Direction.NORTH, Rig.backpack(Rig.advanced(0)));
         Rig.shaftAbove(level, origin.east(2), 64);
-        Rig.place(level, origin.east(4), Direction.NORTH, Rig.backpack(Rig.basic(0), new ItemStack(ModItems.BATTERY_UPGRADE.get())));
+        Rig.place(level, origin.east(4), Direction.NORTH, Rig.backpack(ModItems.IRON_BACKPACK.get(), Rig.basic(0), new ItemStack(ModItems.BATTERY_UPGRADE.get())));
 
         // One per facing around a pillar.
         BlockPos ring = origin.south(6);
