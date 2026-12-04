@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:smithing_transform",
+  "template": { "item": "minecraft:netherite_upgrade_smithing_template" },
+  "base": { "item": "backtank_upgrade:backtank_upgrade" },
+  "addition": { "tag": "c:ingots/netherite" },
+  "result": { "id": "backtank_upgrade:advanced_backtank_upgrade" }
+}

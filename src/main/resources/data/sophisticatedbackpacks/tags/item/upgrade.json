@@ -1,0 +1,7 @@
+{
+  "replace": false,
+  "values": [
+    "backtank_upgrade:backtank_upgrade",
+    "backtank_upgrade:advanced_backtank_upgrade"
+  ]
+}

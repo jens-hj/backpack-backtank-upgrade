@@ -1,0 +1,12 @@
+{
+  "required": true,
+  "package": "dev.jensh.backtankupgrade.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": ["BacktankUtilMixin"],
+  "client": [
+    "client.BackpackBakedModelMixin",
+    "client.BackpackItemOverrideListMixin",
+    "client.BackpackBlockEntityRendererMixin"
+  ],
+  "injectors": { "defaultRequire": 1 }
+}

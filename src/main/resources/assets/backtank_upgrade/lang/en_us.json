@@ -1,0 +1,9 @@
+{
+  "item.backtank_upgrade.backtank_upgrade": "Backtank Upgrade",
+  "item.backtank_upgrade.backtank_upgrade.tooltip": "Straps a backtank to the backpack: it holds pressurized air for diving and air-powered tools.\nPlace the backpack under a turning shaft to fill it.",
+  "item.backtank_upgrade.advanced_backtank_upgrade": "Advanced Backtank Upgrade",
+  "item.backtank_upgrade.advanced_backtank_upgrade.tooltip": "Straps a netherite backtank to the backpack: it holds more pressurized air for diving and air-powered tools.\nPlace the backpack under a turning shaft to fill it.",
+  "tooltip.backtank_upgrade.air": "Air: %s%% (%s / %s)",
+  "gui.backtank_upgrade.error.one_per_backpack": "A backpack only has room for one backtank",
+  "backtank_upgrade.configuration.advancedCapacityMultiplier": "Advanced capacity multiplier"
+}

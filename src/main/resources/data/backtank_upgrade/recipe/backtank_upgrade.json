@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [" S ", "PBP", " U "],
+  "key": {
+    "S": { "item": "create:shaft" },
+    "P": { "tag": "c:plates/copper" },
+    "B": { "item": "create:copper_backtank" },
+    "U": { "item": "sophisticatedbackpacks:upgrade_base" }
+  },
+  "result": { "id": "backtank_upgrade:backtank_upgrade" }
+}
