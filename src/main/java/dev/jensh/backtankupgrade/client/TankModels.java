@@ -26,7 +26,6 @@ import java.util.concurrent.ConcurrentHashMap;
 public final class TankModels {
     public static final ModelProperty<BacktankTier> TANK = new ModelProperty<>();
     private static final float PIXEL = 1 / 16f;
-    private static final float SCALE = 0.6f;
     private static final Map<String, List<BakedQuad>> CACHE = new ConcurrentHashMap<>();
 
     public enum Part {
@@ -60,12 +59,15 @@ public final class TankModels {
 
     /**
      * Where the tank sits on a north-facing backpack, in block units. The backtank is turned so its cogs face away from
-     * the wearer, shrunk, and pushed a little into the bag's front. With a battery there it moves up above it.
+     * the wearer, shrunk, and pushed a little into the bag's front. With a battery there it sits above it, smaller.
      */
     public static Matrix4f placement(boolean raised) {
+        float scale = raised ? 0.55f : 0.7f;
+        // After the half turn the tank body ends 5 pixels behind the block centre; keep that end 2 pixels inside the bag.
+        float back = 8 + 5 * scale;
         return new Matrix4f()
-            .translate(0, (raised ? 7 : 1) * PIXEL, -5 * PIXEL)
-            .translate(.5f, 0, .5f).scale(SCALE).rotateY((float) Math.PI).translate(-.5f, 0, -.5f);
+            .translate(0, (raised ? 8 : 0.5f) * PIXEL, (6.5f - back) * PIXEL)
+            .translate(.5f, 0, .5f).scale(scale).rotateY((float) Math.PI).translate(-.5f, 0, -.5f);
     }
 
     /** Turns north-facing geometry the way the backpack's blockstate turns its model. */
