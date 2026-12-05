@@ -15,21 +15,34 @@ import net.p3pp3rf1y.sophisticatedbackpacks.util.PlayerInventoryProvider;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Consumer;
 
 public final class BackpackAir {
-    /** Backpacks with a backtank that the entity is wearing: chest slot, or a Curios/Accessories slot for players. */
+    /** Backpacks with a backtank that the entity is wearing: chest slot, or any Curios or Accessories slot. */
     public static List<ItemStack> wornSources(LivingEntity entity) {
         List<ItemStack> sources = new ArrayList<>(1);
+        forEachWorn(entity, backpack -> {
+            if (backpack.has(ModContent.TANK)) sources.add(backpack);
+        });
+        return sources;
+    }
+
+    /** Every backpack the entity wears, each one once even when several lookups report the same slot. */
+    private static void forEachWorn(LivingEntity entity, Consumer<ItemStack> action) {
+        List<ItemStack> seen = new ArrayList<>(1);
+        Consumer<ItemStack> once = stack -> {
+            if (!(stack.getItem() instanceof BackpackItem) || seen.stream().anyMatch(known -> known == stack)) return;
+            seen.add(stack);
+            action.accept(stack);
+        };
+        once.accept(entity.getItemBySlot(EquipmentSlot.CHEST));
         if (entity instanceof Player player) {
             PlayerInventoryProvider.get().runOnBackpacks(player, (backpack, inventory, identifier, slot) -> {
-                if (isWorn(inventory) && backpack.has(ModContent.TANK)) sources.add(backpack);
+                if (isWorn(inventory)) once.accept(backpack);
                 return false;
             });
-        } else {
-            ItemStack chest = entity.getItemBySlot(EquipmentSlot.CHEST);
-            if (chest.getItem() instanceof BackpackItem && chest.has(ModContent.TANK)) sources.add(chest);
         }
-        return sources;
+        AccessorySlots.forEach(entity, once);
     }
 
     private static boolean isWorn(String inventory) {
@@ -39,12 +52,11 @@ public final class BackpackAir {
     /** Safety net: a worn backpack that claims a tank but no longer holds the upgrade stops being an air source. */
     static void dropStaleTank(Player player) {
         if (player.level().isClientSide || player.tickCount % 100 != 0) return;
-        PlayerInventoryProvider.get().runOnBackpacks(player, (backpack, inventory, identifier, slot) -> {
+        forEachWorn(player, backpack -> {
             if (backpack.has(ModContent.TANK) && !holdsUpgrade(backpack)) {
                 backpack.remove(ModContent.TANK);
                 backpack.remove(AllDataComponents.BACKTANK_AIR);
             }
-            return false;
         });
     }
 
