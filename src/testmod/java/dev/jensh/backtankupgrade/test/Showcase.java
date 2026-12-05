@@ -103,7 +103,66 @@ public final class Showcase {
         mc.stop();
     }
 
+    /** With Accessories installed the run is only a check that a backpack in its back slot supplies air on both sides. */
+    private void planAccessories() {
+        pause(40);
+        steps.add(onServer(server -> {
+            ServerPlayer player = server.getPlayerList().getPlayers().get(0);
+            ItemStack backpack = Rig.backpack(Rig.basic(dev.jensh.backtankupgrade.BacktankTier.BASIC.capacity() / 3));
+            try {
+                Class<?> capability = Class.forName("io.wispforest.accessories.api.AccessoriesCapability");
+                Object worn = capability.getMethod("get", net.minecraft.world.entity.LivingEntity.class).invoke(null, player);
+                java.util.Map<?, ?> containers = (java.util.Map<?, ?>) capability.getMethod("getContainers").invoke(worn);
+                report.add("accessory slots=" + containers.keySet());
+                Object back = containers.get("back");
+                net.minecraft.world.Container slots = (net.minecraft.world.Container) back.getClass().getMethod("getAccessories").invoke(back);
+                slots.setItem(0, backpack);
+            } catch (ReflectiveOperationException error) {
+                throw new IllegalStateException(error);
+            }
+        }));
+        pause(40);
+        steps.add(onServer(server -> report.add("server " + describe(server.getPlayerList().getPlayers().get(0)))));
+        steps.add((mc, server) -> {
+            report.add("client " + describe(mc.player));
+            ItemStack tool = new ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("create", "potato_cannon")));
+            int width = com.simibubi.create.content.equipment.armor.BacktankUtil.getBarWidth(tool, 200);
+            report.add("tool bar width=" + width);
+            if (width != 4) throw new IllegalStateException("backpack in the Accessories back slot does not supply air");
+            return true;
+        });
+
+        // A second air source on the chest: Create averages the bars, and the backpack has to count in that too.
+        steps.add(onServer(server -> {
+            ItemStack backtank = new ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("create", "copper_backtank")));
+            backtank.set(com.simibubi.create.AllDataComponents.BACKTANK_AIR, dev.jensh.backtankupgrade.BacktankTier.BASIC.capacity());
+            server.getPlayerList().getPlayers().get(0).setItemSlot(EquipmentSlot.CHEST, backtank);
+        }));
+        pause(40);
+        steps.add((mc, server) -> {
+            ItemStack tool = new ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("create", "potato_cannon")));
+            int sources = com.simibubi.create.content.equipment.armor.BacktankUtil.getAllWithAir(mc.player).size();
+            int width = com.simibubi.create.content.equipment.armor.BacktankUtil.getBarWidth(tool, 200);
+            report.add("two sources: count=" + sources + " tool bar width=" + width);
+            if (sources != 2 || width != 9) throw new IllegalStateException("bar is wrong with a backtank and a backpack worn together");
+            return true;
+        });
+    }
+
+    private static String describe(net.minecraft.world.entity.player.Player player) {
+        List<String> seen = new ArrayList<>();
+        net.p3pp3rf1y.sophisticatedbackpacks.util.PlayerInventoryProvider.get().runOnBackpacks(player, (backpack, inventory, identifier, slot) -> {
+            seen.add(inventory + "/" + identifier + "/" + slot + " tank=" + backpack.has(dev.jensh.backtankupgrade.ModContent.TANK) + " air=" + Rig.air(backpack));
+            return false;
+        });
+        return "backpacks=" + seen + " sources=" + com.simibubi.create.content.equipment.armor.BacktankUtil.getAllWithAir(player).size();
+    }
+
     private void plan() {
+        if (net.neoforged.fml.ModList.get().isLoaded("accessories")) {
+            planAccessories();
+            return;
+        }
         steps.add((mc, server) -> {
             mc.options.hideGui = true;
             mc.options.fov().set(40);
