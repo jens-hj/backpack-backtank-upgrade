@@ -3,6 +3,7 @@ package dev.jensh.backtankupgrade;
 import com.simibubi.create.AllDataComponents;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -53,6 +54,13 @@ public final class BackpackAir {
             if (upgrades.getStackInSlot(slot).getItem() instanceof BacktankUpgradeItem) return true;
         }
         return false;
+    }
+
+    /** Width of the 13 pixel charge bar for a backpack with a tank, the way a backtank item draws its own. */
+    public static int barWidth(ItemStack backpack) {
+        BacktankTier tier = backpack.get(ModContent.TANK.get());
+        if (tier == null) return 0;
+        return Math.round(13f * Mth.clamp(backpack.getOrDefault(AllDataComponents.BACKTANK_AIR, 0) / (float) tier.capacity(), 0, 1));
     }
 
     public static Component airLine(int air, int capacity) {
