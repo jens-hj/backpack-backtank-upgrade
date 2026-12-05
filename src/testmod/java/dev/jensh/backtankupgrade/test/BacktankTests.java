@@ -119,6 +119,17 @@ public final class BacktankTests {
         test.succeed();
     }
 
+    /** Air tools draw their charge from the worn backpack's own bar, so it has to track the air. */
+    @GameTest(template = "empty")
+    public static void chargeBarFollowsAir(GameTestHelper test) {
+        int backtank = BacktankUtil.maxAirWithoutEnchants();
+        test.assertTrue(dev.jensh.backtankupgrade.BackpackAir.barWidth(Rig.backpack(Rig.basic(backtank))) == 13, "full basic tank is not a full bar");
+        test.assertTrue(dev.jensh.backtankupgrade.BackpackAir.barWidth(Rig.backpack(Rig.advanced(backtank))) == 7, "half full advanced tank is not half a bar");
+        test.assertTrue(dev.jensh.backtankupgrade.BackpackAir.barWidth(Rig.backpack(Rig.basic(0))) == 0, "empty tank shows a bar");
+        test.assertTrue(dev.jensh.backtankupgrade.BackpackAir.barWidth(new ItemStack(net.p3pp3rf1y.sophisticatedbackpacks.init.ModItems.BACKPACK.get())) == 0, "plain backpack shows a bar");
+        test.succeed();
+    }
+
     @GameTest(template = "empty")
     public static void onlyOneBacktankPerBackpack(GameTestHelper test) {
         ItemStack backpack = Rig.backpack(Rig.basic(0));

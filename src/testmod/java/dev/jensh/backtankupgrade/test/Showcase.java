@@ -176,6 +176,20 @@ public final class Showcase {
             steps.add(onServer(server -> report.add("air fast=" + Rig.air(backpackAt(server, fast.atY(ground))))));
             shot("burst-" + frame);
         }
+
+        // Worn by the real client player: an air tool's charge bar has to show the backpack's air (a third full here).
+        steps.add(onServer(server -> server.getPlayerList().getPlayers().get(0)
+            .setItemSlot(EquipmentSlot.CHEST, Rig.backpack(Rig.basic(dev.jensh.backtankupgrade.BacktankTier.BASIC.capacity() / 3)))));
+        pause(20);
+        steps.add((mc, server) -> {
+            ItemStack tool = new ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("create", "potato_cannon")));
+            boolean visible = com.simibubi.create.content.equipment.armor.BacktankUtil.isBarVisible(tool, 200);
+            int width = com.simibubi.create.content.equipment.armor.BacktankUtil.getBarWidth(tool, 200);
+            int color = com.simibubi.create.content.equipment.armor.BacktankUtil.getBarColor(tool, 200);
+            report.add("tool bar visible=" + visible + " width=" + width + " color=" + Integer.toHexString(color));
+            if (!visible || width != 4 || color != 0xEFEFEF) throw new IllegalStateException("air tool bar does not show the worn backpack's air: " + report.getLast());
+            return true;
+        });
     }
 
     private static ItemStack backpackAt(MinecraftServer server, BlockPos pos) {
